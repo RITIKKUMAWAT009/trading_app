@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/format.dart';
 import '../../core/money.dart';
 import '../../core/theme.dart';
 import '../../data/models/order.dart';
@@ -120,7 +121,7 @@ class OrdersScreen extends StatelessWidget {
                         title: Text(
                           '${o.symbol} · ${o.qty} @ ${formatInr(o.price)}',
                         ),
-                        subtitle: Text(_fmtTime(o.time)),
+                        subtitle: Text(formatDateTime(o.time)),
                         trailing: Text(
                           '${buy ? '-' : '+'}${formatInr(o.value, symbol: true)}',
                           style: TextStyle(
@@ -135,10 +136,5 @@ class OrdersScreen extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _fmtTime(DateTime t) {
-    String two(int n) => n.toString().padLeft(2, '0');
-    return '${two(t.day)}/${two(t.month)}/${t.year} ${two(t.hour)}:${two(t.minute)}:${two(t.second)}';
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'core/debug_settings.dart';
+import 'core/navigation.dart';
 import 'core/theme.dart';
 import 'data/feed/market_feed.dart';
 import 'data/stores/portfolio_store.dart';
@@ -78,7 +79,21 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  int _index = 0;
+  int get _index => homeTab.value;
+
+  @override
+  void initState() {
+    super.initState();
+    homeTab.addListener(_onTab);
+  }
+
+  @override
+  void dispose() {
+    homeTab.removeListener(_onTab);
+    super.dispose();
+  }
+
+  void _onTab() => setState(() {});
 
   static const _pages = <Widget>[
     MarketsScreen(),
@@ -90,7 +105,7 @@ class _HomeShellState extends State<HomeShell> {
   void _select(int i) {
     if (i == _index) return;
     HapticFeedback.selectionClick();
-    setState(() => _index = i);
+    homeTab.value = i;
   }
 
   @override

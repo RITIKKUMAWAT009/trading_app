@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trading_app/core/money.dart';
+import 'package:trading_app/core/navigation.dart';
 import 'package:trading_app/data/models/order.dart';
 import 'package:trading_app/features/holdings/holdings_screen.dart';
 import 'package:trading_app/features/ticket/order_confirmation_screen.dart';
@@ -297,6 +298,74 @@ void main() {
 
       final itcFirst = itcPnl >= tcsPnl;
       expect(top('ITC') < top('TCS'), itcFirst);
+    });
+  });
+
+  group('order confirmation', () {
+    final order = Order(
+      id: '1700000000000-0',
+      symbol: 'TCS',
+      side: OrderSide.buy,
+      qty: 3,
+      price: 412025,
+      time: DateTime(2026, 12, 8, 10, 44, 12),
+    );
+
+    Future<void> openConfirmation(WidgetTester tester, Harness h) async {
+      await tester.pumpWidget(h.wrap(const Scaffold(body: Text('root'))));
+      final nav = tester.state<NavigatorState>(find.byType(Navigator));
+      nav.push(
+        MaterialPageRoute<void>(
+          builder: (_) => OrderConfirmationScreen(order: order),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(
+        const Duration(milliseconds: 1600),
+      ); // run the animation
+    }
+
+    testWidgets('shows the receipt once the animation completes', (
+      tester,
+    ) async {
+      final h = await Harness.create();
+      await openConfirmation(tester, h);
+      expect(find.text('Bought 3 × TCS'), findsOneWidget);
+      expect(
+        find.text('-${formatInr(3 * 412025)}'),
+        findsOneWidget,
+      ); // counted up
+      expect(find.text('08 Dec 2026, 10:44:12'), findsOneWidget);
+      expect(find.text('1700000000000-0'), findsOneWidget);
+      expect(find.text('BUY'), findsOneWidget);
+    });
+
+    testWidgets('Done returns to the root screen', (tester) async {
+      final h = await Harness.create();
+      await openConfirmation(tester, h);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(find.byType(OrderConfirmationScreen), findsNothing);
+      expect(find.text('root'), findsOneWidget);
+    });
+
+    testWidgets('View holdings switches to the Holdings tab', (tester) async {
+      final h = await Harness.create();
+      homeTab.value = AppTab.markets;
+      await openConfirmation(tester, h);
+      await tester.tap(find.text('View holdings'));
+      await tester.pumpAndSettle();
+      expect(homeTab.value, AppTab.holdings);
+      expect(find.text('root'), findsOneWidget);
+      homeTab.value = AppTab.markets;
+    });
+
+    testWidgets('system back acts like Done', (tester) async {
+      final h = await Harness.create();
+      await openConfirmation(tester, h);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(OrderConfirmationScreen), findsNothing);
     });
   });
 }
