@@ -136,6 +136,7 @@ class _WatchlistBody extends StatelessWidget {
           onDismissed: (_) => store.removeSymbol(list.id, symbol),
           child: QuoteRow(
             symbol: symbol,
+            showSparkline: false,
             onTap: () => openTicket(context, symbol),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,

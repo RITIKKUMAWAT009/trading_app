@@ -15,12 +15,16 @@ class QuoteRow extends StatelessWidget {
     this.onTap,
     this.leading,
     this.trailing,
+    this.showSparkline = true,
   });
 
   final String symbol;
   final VoidCallback? onTap;
   final Widget? leading;
   final Widget? trailing;
+
+  /// Hidden where horizontal space is tight (e.g. watchlist rows with controls).
+  final bool showSparkline;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +44,9 @@ class QuoteRow extends StatelessWidget {
                 children: [
                   Text(
                     inst.symbol,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
@@ -56,8 +63,10 @@ class QuoteRow extends StatelessWidget {
                 ],
               ),
             ),
-            Sparkline(symbol: symbol),
-            const SizedBox(width: 12),
+            if (showSparkline) ...[
+              Sparkline(symbol: symbol),
+              const SizedBox(width: 12),
+            ],
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
