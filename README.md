@@ -2,6 +2,8 @@
 
 A simulated trading app with a mock market-data feed: Watchlists, Live Prices, Buy/Sell ticket and Holdings.
 
+**Walkthrough video:** [Google Drive](https://drive.google.com/file/d/1_A72aiGu5TSG7lWUrVxWaIottwWUaLjG/view?usp=sharing) (iOS simulator: live feed under a 200 ticks/s stress test, watchlists, order validation, buy/sell, holdings, persistence).
+
 ## Run
 
 ```bash
