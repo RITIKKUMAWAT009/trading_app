@@ -7,22 +7,27 @@ import 'package:trading_app/data/models/instrument.dart';
 import 'package:trading_app/data/stores/watchlist_store.dart';
 
 void main() {
-  test('feed ticks only the requested symbol, on tick size, within circuit', () {
-    final feed = MarketFeed(random: Random(1));
-    final before = feed.latest('TCS').ltp;
-    final others = {for (final i in kInstruments) i.symbol: feed.latest(i.symbol).seq};
-    for (var i = 0; i < 2000; i++) {
-      feed.tickOnce('TCS');
-      final q = feed.latest('TCS');
-      expect(q.ltp % 5, 0);
-      expect(q.ltp, inInclusiveRange(before * 0.9, before * 1.1));
-    }
-    expect(feed.latest('TCS').seq, greaterThan(0));
-    for (final i in kInstruments.where((i) => i.symbol != 'TCS')) {
-      expect(feed.latest(i.symbol).seq, others[i.symbol]);
-    }
-    feed.dispose();
-  });
+  test(
+    'feed ticks only the requested symbol, on tick size, within circuit',
+    () {
+      final feed = MarketFeed(random: Random(1));
+      final before = feed.latest('TCS').ltp;
+      final others = {
+        for (final i in kInstruments) i.symbol: feed.latest(i.symbol).seq,
+      };
+      for (var i = 0; i < 2000; i++) {
+        feed.tickOnce('TCS');
+        final q = feed.latest('TCS');
+        expect(q.ltp % 5, 0);
+        expect(q.ltp, inInclusiveRange(before * 0.9, before * 1.1));
+      }
+      expect(feed.latest('TCS').seq, greaterThan(0));
+      for (final i in kInstruments.where((i) => i.symbol != 'TCS')) {
+        expect(feed.latest(i.symbol).seq, others[i.symbol]);
+      }
+      feed.dispose();
+    },
+  );
 
   test('two watchlists share the same quote source', () {
     final feed = MarketFeed();

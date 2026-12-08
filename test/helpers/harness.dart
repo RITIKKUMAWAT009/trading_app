@@ -28,11 +28,11 @@ class Harness {
   }
 
   Widget wrap(Widget child) => MultiProvider(
-        providers: [
-          Provider<MarketFeed>.value(value: feed),
-          ChangeNotifierProvider<PortfolioStore>.value(value: portfolio),
-          ChangeNotifierProvider<WatchlistStore>.value(value: watchlists),
-        ],
-        child: MaterialApp(theme: buildTheme(), home: child),
-      );
+    providers: [
+      Provider<MarketFeed>.value(value: feed),
+      ChangeNotifierProvider<PortfolioStore>.value(value: portfolio),
+      ChangeNotifierProvider<WatchlistStore>.value(value: watchlists),
+    ],
+    child: MaterialApp(theme: buildTheme(), home: child),
+  );
 }

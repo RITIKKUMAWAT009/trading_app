@@ -11,8 +11,18 @@ Future<PortfolioStore> _store() async {
 
 void main() {
   group('validateOrder', () {
-    OrderCheck check(String q, {OrderSide side = OrderSide.buy, int held = 0, int balance = 100000}) =>
-        validateOrder(side: side, qtyText: q, ltp: 1000, balance: balance, heldQty: held);
+    OrderCheck check(
+      String q, {
+      OrderSide side = OrderSide.buy,
+      int held = 0,
+      int balance = 100000,
+    }) => validateOrder(
+      side: side,
+      qtyText: q,
+      ltp: 1000,
+      balance: balance,
+      heldQty: held,
+    );
 
     test('accepts native-script digits (Hindi keyboard)', () {
       expect(check('५').qty, 5);
@@ -30,7 +40,10 @@ void main() {
     test('blocks buy above balance, sell above holding', () {
       expect(check('101').error, contains('Insufficient'));
       expect(check('100').isValid, isTrue);
-      expect(check('5', side: OrderSide.sell, held: 4).error, contains('only 4'));
+      expect(
+        check('5', side: OrderSide.sell, held: 4).error,
+        contains('only 4'),
+      );
       expect(check('4', side: OrderSide.sell, held: 4).isValid, isTrue);
     });
   });
@@ -58,17 +71,28 @@ void main() {
 
     test('rejects overselling and overspending', () async {
       final s = await _store();
-      expect(() => s.placeOrder(symbol: 'ITC', side: OrderSide.sell, qty: 1, ltp: 100),
-          throwsA(isA<OrderRejected>()));
-      expect(() => s.placeOrder(symbol: 'LT', side: OrderSide.buy, qty: 100000, ltp: 365075),
-          throwsA(isA<OrderRejected>()));
+      expect(
+        () =>
+            s.placeOrder(symbol: 'ITC', side: OrderSide.sell, qty: 1, ltp: 100),
+        throwsA(isA<OrderRejected>()),
+      );
+      expect(
+        () => s.placeOrder(
+          symbol: 'LT',
+          side: OrderSide.buy,
+          qty: 100000,
+          ltp: 365075,
+        ),
+        throwsA(isA<OrderRejected>()),
+      );
       expect(s.balance, PortfolioStore.startingBalance);
     });
 
     test('persists across restarts', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
-      PortfolioStore(prefs).placeOrder(symbol: 'SBIN', side: OrderSide.buy, qty: 7, ltp: 81245);
+      PortfolioStore(prefs)
+          .placeOrder(symbol: 'SBIN', side: OrderSide.buy, qty: 7, ltp: 81245);
       final restored = PortfolioStore(prefs);
       expect(restored.holdingOf('SBIN')!.qty, 7);
       expect(restored.orders.length, 1);
